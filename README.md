@@ -20,7 +20,7 @@ A Python and Vue.js forecasting application that uses historical network-cable s
 
 ## Business context
 
-The thesis examined the risk of network-cable stockouts at an anonymized IT Network Infrastructure distributor (`PT XYZ`). Historical sales records were used to build a daily time series and estimate future sales quantities. The intended decision-support use is to give inventory planners an additional demand signal when reviewing replenishment needs.
+The thesis examined the risk of network-cable stockouts at an anonymized IT Network Infrastructure company (`PT XYZ`). Historical sales records were used to build a daily time series and estimate future sales quantities. The intended decision-support use is to give inventory planners an additional demand signal when reviewing replenishment needs.
 
 The original transaction-level dataset is not included in this repository. It contains company-specific sales information and should not be redistributed without the data owner's authorization. A clearly labelled synthetic CSV is provided under [`sample-data/`](sample-data/) for local software testing; it is not the thesis dataset and does not reproduce the reported evaluation results.
 
@@ -43,7 +43,7 @@ ARIMA(6, 0, 3) was selected in the thesis based on the lower reported testing MA
 4. The daily series is split chronologically into an 80% training segment and a 20% testing segment.
 5. ARIMA(6, 0, 3) is fitted on the training segment for a 90-day holdout evaluation. The API calculates MAPE on the first 90 observations in the test segment.
 6. The same selected order is fitted on the complete available daily series to generate the next 90 days of forecasts.
-7. The Vue.js interface displays the forecast table and the backtest MAPE, and allows the user to download the 90-day forecast as a CSV file. The project author confirms that the application was demonstrated using Docker during the thesis defense and that the download workflow worked in that presentation. The current repository snapshot has been cleaned up and should be re-tested end to end before publication.
+7. The Vue.js interface displays the forecast table and the backtest MAPE, and allows the user to download the 90-day forecast as a CSV file.
 
 ## Input data format
 
@@ -56,40 +56,19 @@ The uploaded file must be a CSV with these columns:
 
 Column names are trimmed and a UTF-8 byte-order mark is handled. Each row represents a transaction; multiple transactions on the same date are summed during preprocessing. Dates with no recorded transactions between the first and last observations are represented with a quantity of zero.
 
-Do not upload confidential company data to a public deployment. Use appropriately authorized, anonymized, or synthetic data when demonstrating the application.
-
 ## Repository structure
 
 ```text
 .
+arima-network-cable-demand-forecasting/
+│
 ├── backend-forecasting/
-│   ├── app.py
-│   ├── requirements.txt
-│   ├── Dockerfile
-│   ├── .env.example
-│   ├── controller/
-│   │   └── data_forecasting.py
-│   └── data_preparation/
-│       ├── data_cleansing.py
-│       └── data_modeling.py
 ├── frontend-forecasting/
-│   ├── package.json
-│   ├── .env.example
-│   ├── public/
-│   └── src/
-│       ├── components/
-│       └── router/
 ├── docs/
-│   ├── GITHUB_METADATA.md
-│   ├── DEPLOYMENT.md
-│   ├── METHODOLOGY_AND_MODEL.md
-│   └── REPOSITORY_NOTES.md
+│   └── METHODOLOGY_AND_MODEL.md
 ├── sample-data/
 │   ├── README.md
 │   └── synthetic_network_cable_sales.csv
-├── .env.docker.example
-├── docker-compose.yml
-├── .gitignore
 └── README.md
 ```
 
@@ -140,47 +119,6 @@ npm run serve
 ```
 
 Open the local Vue development URL shown in the terminal (Vue CLI defaults to `http://localhost:8080`). Select a correctly formatted CSV file and click **Forecast**.
-
-## Run with Docker
-
-The application was demonstrated using Docker during the thesis defense. This repository includes an updated Docker Compose setup for repeatable local execution:
-
-```bash
-cp .env.docker.example .env
-docker compose up --build
-```
-
-Open the frontend at `http://localhost:8080`. The backend health endpoint is `http://localhost:5000/`. On Windows PowerShell, use `Copy-Item .env.docker.example .env` instead of `cp`. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for configuration and deployment notes. The Compose files are a refreshed setup for this repository; the historical Compose configuration used at the thesis defense was not included in the reviewed source materials.
-
-## API reference
-
-### `POST /predict`
-
-Accepts `multipart/form-data` with a file field named `file`.
-
-**Example response shape**
-
-```json
-{
-  "data": {
-    "history": {
-      "index": ["2023-12-16", "2023-12-17"],
-      "Quantity": [8, 0]
-    },
-    "forecast": {
-      "index": ["2024-01-01", "2024-01-02"],
-      "predicted_mean": [12, 13]
-    },
-    "last_data_historical": "2023-12-31",
-    "error": 5.12,
-    "metric": "MAPE",
-    "forecast_horizon_days": 90,
-    "model": "ARIMA(6, 0, 3)"
-  }
-}
-```
-
-The dates and numeric values above are illustrative response examples, not results from the thesis dataset. Invalid file types, missing required columns, invalid dates, and non-numeric quantities return a client error response.
 
 ## Technology stack
 
