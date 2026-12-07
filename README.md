@@ -60,8 +60,6 @@ Column names are trimmed and a UTF-8 byte-order mark is handled. Each row repres
 
 ```text
 .
-arima-network-cable-demand-forecasting/
-│
 ├── backend-forecasting/
 ├── frontend-forecasting/
 ├── docs/
@@ -72,54 +70,6 @@ arima-network-cable-demand-forecasting/
 └── README.md
 ```
 
-## Run locally
-
-### 1. Start the backend
-
-Use Python 3.12 or a compatible Python environment.
-
-```bash
-cd backend-forecasting
-python -m venv .venv
-```
-
-Activate the virtual environment, then install the backend dependencies:
-
-```bash
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-
-# macOS / Linux
-source .venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-The backend loads variables from `.env` when present; the default CORS origin is `http://localhost:8080`. Copy `.env.example` to `.env` only when you need to override the defaults. Start the API:
-
-```bash
-python app.py
-```
-
-The API health check is available at `http://localhost:5000/`.
-
-### 2. Start the frontend
-
-In a second terminal:
-
-```bash
-cd frontend-forecasting
-npm install
-```
-
-Copy `.env.example` to `.env` when you need to change the API address; Vue CLI loads this build-time variable automatically. Then run:
-
-```bash
-npm run serve
-```
-
-Open the local Vue development URL shown in the terminal (Vue CLI defaults to `http://localhost:8080`). Select a correctly formatted CSV file and click **Forecast**.
-
 ## Technology stack
 
 **Data processing and modelling:** Python, Pandas, Statsmodels, Scikit-learn.
@@ -127,8 +77,6 @@ Open the local Vue development URL shown in the terminal (Vue CLI defaults to `h
 **Backend API:** Flask, Flask-CORS.
 
 **Frontend:** Vue.js 3, JavaScript, Axios, Vue Router, Tailwind CSS.
-
-The repository also retains the original `LineChart.vue` component and chart-related package dependencies. That component is not currently integrated into the forecast result modal, so an interactive chart is not presented as an active application feature.
 
 ## Limitations and next steps
 
